@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Brother Print Playground</title>
+</head>
+<body class="test">
+	<h1>Welcome to Brother Print Playground</h1>
+	<p>This is a boilerplate HTML page.</p>
+	<button id="statusBtn">Check Printer Status</button>
+<script type="module">
+import {IPrinter} from './bpacStatus.js'
+import {IDocument} from "./test.js"
+document.querySelector("#statusBtn").addEventListener("click", async () => {    
+if (document.body.classList.contains("bpac-extension-installed")) {
+  let printer = new IPrinter(0);
+  console.log(await printer.GetInstalledPrinters())
+  await IDocument.SetPrinter("Brother PT-P950NW", true)
+  printer = await IDocument.GetPrinter()
+  console.log(await printer.GetSupportedMediaNames())
+  printer.IsPrinterOnline('Brother PT-P950NW').then(async isOnline =>  {
+    if (isOnline) {
+      printer.GetMediaName().then(async media => {
+        if (media === `0.47"`) {
+          IDocument.Open('http://localhost:5500/ChemicalQRCodes.lbx').then(async () => {
+            console.log(await IDocument.GetObjects())
+
+            const textObj = await IDocument.GetObject('Text1');
+            console.log(textObj)
+            textObj.Text = 'Chem-999';
+            const qrObj = await IDocument.GetObject('Barcode1');
+            console.log(qrObj)
+            qrObj.Text = '{"id":"CHEM-713","uuid":"238901c266908108bf6bf07789a879f6"}';
+            // Optionally adjust QR settings here
+            IDocument.DoPrint(0, '');
+          });
+        }
+      });
+    } else {console.log(":(")}
+  });
+}})
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+.DS_Store
+templates/*.lbx.backup
+
+# .NET build artifacts
+bridge/bin/
+bridge/obj/
+*.sln
